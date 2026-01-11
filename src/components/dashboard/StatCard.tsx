@@ -1,3 +1,4 @@
+import { forwardRef } from 'react';
 import { motion } from 'framer-motion';
 import { LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -22,7 +23,7 @@ const variantStyles = {
   danger: 'text-destructive',
 };
 
-const StatCard = ({ 
+const StatCard = forwardRef<HTMLDivElement, StatCardProps>(({ 
   title, 
   value, 
   subtitle, 
@@ -30,9 +31,10 @@ const StatCard = ({
   trend, 
   variant = 'default',
   delay = 0 
-}: StatCardProps) => {
+}, ref) => {
   return (
     <motion.div
+      ref={ref}
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: delay * 0.1, duration: 0.4 }}
@@ -69,6 +71,8 @@ const StatCard = ({
       )}
     </motion.div>
   );
-};
+});
+
+StatCard.displayName = 'StatCard';
 
 export default StatCard;
