@@ -59,29 +59,12 @@ const Dashboard = () => {
     }
   }, [user, isLoading, navigate]);
 
-  // Access denied for non-teachers
-  if (!isLoading && user && !isTeacher) {
-    return (
-      <div className="min-h-screen flex items-center justify-center p-4">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className="glass-card p-8 max-w-md text-center"
-        >
-          <div className="p-4 rounded-full bg-destructive/10 w-fit mx-auto mb-4">
-            <ShieldAlert className="w-12 h-12 text-destructive" />
-          </div>
-          <h1 className="text-2xl font-bold text-foreground mb-2">Access Denied</h1>
-          <p className="text-muted-foreground mb-6">
-            This dashboard is only accessible to teachers. Students cannot view class analytics.
-          </p>
-          <Button onClick={signOut} variant="outline">
-            Sign Out
-          </Button>
-        </motion.div>
-      </div>
-    );
-  }
+  // Redirect students to student portal
+  useEffect(() => {
+    if (!isLoading && user && !isTeacher) {
+      navigate('/student');
+    }
+  }, [user, isLoading, isTeacher, navigate]);
 
   // Loading state
   if (isLoading) {
