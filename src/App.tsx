@@ -26,7 +26,7 @@ const App = () => (
             <Route path="/student" element={<StudentDashboard />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
-        </BrowserRouter>
+        </BrowserRouter>                
       </TooltipProvider>
     </AuthProvider>
   </QueryClientProvider>

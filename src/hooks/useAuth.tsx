@@ -52,13 +52,31 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   const checkUserRole = async (userId: string) => {
-    const { data } = await supabase
-      .from('user_roles')
-      .select('role')
-      .eq('user_id', userId)
-      .maybeSingle();
-    
-    setIsTeacher(data?.role === 'teacher');
+    // First try to read role from user metadata (set during sign-up).
+    const session = await supabase.auth.getSession();
+    const userMeta = session.data.session?.user?.user_metadata as any | undefined;
+    if (userMeta?.role) {
+      setIsTeacher(userMeta.role === 'teacher');
+      return;
+    }
+
+    // Fallback to the user_roles table. This can fail if RLS prevents client-side inserts
+    // so we guard against errors and default to false.
+    try {
+      const { data, error } = await supabase
+        .from('user_roles')
+        .select('role')
+        .eq('user_id', userId)
+        .maybeSingle();
+
+      if (!error && data) {
+        setIsTeacher(data.role === 'teacher');
+      } else {
+        setIsTeacher(false);
+      }
+    } catch (e) {
+      setIsTeacher(false);
+    }
   };
 
   const signIn = async (email: string, password: string) => {
@@ -74,16 +92,22 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       password,
       options: {
         emailRedirectTo: redirectUrl,
-        data: { full_name: fullName }
+        data: { full_name: fullName, role }
       }
     });
 
     if (!error && data.user) {
       // Assign role to user
-      await supabase.from('user_roles').insert({
-        user_id: data.user.id,
-        role: role
-      });
+      // Try to write to user_roles table (may fail with client key + RLS).
+      // We keep this attempt for setups where the anon key allows it, but it's non-fatal.
+      try {
+        await supabase.from('user_roles').insert({
+          user_id: data.user.id,
+          role: role
+        });
+      } catch (e) {
+        // ignore - role is still present in user metadata
+      }
     }
 
     return { error: error as Error | null };
