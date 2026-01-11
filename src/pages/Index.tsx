@@ -14,8 +14,8 @@ const Index = () => {
       } else if (isTeacher) {
         navigate('/dashboard');
       } else {
-        // Students get redirected to dashboard where they see access denied
-        navigate('/dashboard');
+        // Students go to student portal
+        navigate('/student');
       }
     }
   }, [user, isLoading, isTeacher, navigate]);
