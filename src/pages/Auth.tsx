@@ -126,7 +126,7 @@ const Auth = () => {
             <span className="text-2xl font-bold gradient-text">QuizAnalytics</span>
           </div>
           <p className="text-muted-foreground">
-            {isLogin ? 'Welcome back, Professor!' : 'Create your account'}
+            {isLogin ? 'Welcome back' : 'Create your account'}
           </p>
         </div>
 
